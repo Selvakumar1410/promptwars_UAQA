@@ -60,7 +60,7 @@ describe("API Route Handlers", () => {
     expect(res.status).toBe(200);
     const json = (await res.json()) as { status: string; service: string };
     expect(json.status).toBe("ok");
-    expect(json.service).toBe("vayu-mitra-urban-air-assistant");
+    expect(json.service).toBe("aire-urban-air-assistant");
   });
 
   it("GET /api/cities returns curated cities when q is omitted and rejects 1-char queries", async () => {

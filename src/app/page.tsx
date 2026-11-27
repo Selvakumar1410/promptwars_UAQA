@@ -1,22 +1,29 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Wind, Zap } from "lucide-react";
-import { ActionPlanView } from "@/components/ActionPlanView";
-import { HouseholdProfileForm } from "@/components/HouseholdProfileForm";
+import { Compass, SlidersHorizontal } from "lucide-react";
+import { AiSpaceModal } from "@/components/AiSpaceModal";
+import { BrandLogo } from "@/components/BrandLogo";
+import { HouseholdDrawer } from "@/components/HouseholdDrawer";
 import { LiveAqiPanel } from "@/components/LiveAqiPanel";
-import { LocationSelector } from "@/components/LocationSelector";
-import { UrbanAirChat } from "@/components/UrbanAirChat";
 import { EVALUATOR_PRESETS } from "@/lib/cities";
 import type {
   AirQualitySnapshot,
   AssistantPlanResponse,
   EvaluatorPreset,
+  HouseholdPersona,
   HouseholdProfile,
   IndianCity,
 } from "@/lib/types";
 
 const INITIAL_PRESET = EVALUATOR_PRESETS[0];
+
+const PERSONA_LABELS: Record<HouseholdPersona, string> = {
+  family_kids: "Family & Kids",
+  commuter: "Commuter",
+  senior_care: "Senior Care",
+  student_active: "Student",
+};
 
 export default function HomePage() {
   const [selectedCity, setSelectedCity] = useState<IndianCity>(INITIAL_PRESET.city);
@@ -30,6 +37,9 @@ export default function HomePage() {
   const [plan, setPlan] = useState<AssistantPlanResponse | null>(null);
   const [isGeneratingPlan, setIsGeneratingPlan] = useState<boolean>(false);
   const [planError, setPlanError] = useState<string | null>(null);
+
+  const [isHouseholdOpen, setIsHouseholdOpen] = useState(false);
+  const [isAiSpaceOpen, setIsAiSpaceOpen] = useState(false);
 
   const loadAqiForCity = useCallback(async (city: IndianCity): Promise<AirQualitySnapshot | null> => {
     setIsLoadingAqi(true);
@@ -80,7 +90,6 @@ export default function HomePage() {
     []
   );
 
-  // Initial live fetch on mount so the app immediately loads real data for New Delhi
   useEffect(() => {
     let active = true;
     async function init() {
@@ -115,108 +124,91 @@ export default function HomePage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-900 text-white">
-                <Wind className="h-5 w-5 text-sky-300" aria-hidden="true" />
-              </div>
-              <div>
-                <h1 className="text-lg font-bold tracking-tight text-slate-950">
-                  VayuMitra — Urban Air Quality Assistant
-                </h1>
-                <p className="text-xs text-slate-600">
-                  Live India CPCB NAQI + GenAI routines, indoor air hacks &amp; sustainable swaps
-                </p>
-              </div>
-            </div>
-
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-xs font-semibold text-sky-900">
-              <Zap className="h-3.5 w-3.5 text-sky-600" aria-hidden="true" />
-              Live Open-Meteo Data • Gemini Powered
-            </div>
+    <div className="min-h-screen flex flex-col bg-[#F7F7F5]">
+      {/* Minimalist Consumer App Navigation Bar */}
+      <header className="border-b border-stone-200/80 bg-white/90 backdrop-blur-xs sticky top-0 z-30">
+        <div className="mx-auto flex max-w-4xl items-center justify-between px-4 py-3 sm:px-6">
+          <div className="flex items-center gap-2.5">
+            <BrandLogo className="h-8 w-8" />
+            <span className="text-lg font-semibold tracking-tight text-stone-900">Aire</span>
           </div>
 
-          {/* One-Click Sample Scenarios for Families & Evaluators */}
-          <div className="mt-4 pt-3 border-t border-slate-100">
-            <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 mb-2">
-              Quick Sample Profiles (1-Click City + Household Test Scenarios)
-            </div>
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
-              {EVALUATOR_PRESETS.map((preset) => {
-                const active = activePresetId === preset.id;
-                return (
-                  <button
-                    key={preset.id}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => void handleSelectPreset(preset)}
-                    className={`rounded-xl border px-3 py-2 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 ${
-                      active
-                        ? "border-slate-900 bg-slate-900 text-white"
-                        : "border-slate-200 bg-slate-50/70 text-slate-800 hover:bg-slate-100"
-                    }`}
-                  >
-                    <div className="text-xs font-semibold">{preset.title}</div>
-                    <div
-                      className={`text-[11px] mt-0.5 ${
-                        active ? "text-slate-300" : "text-slate-600"
-                      }`}
-                    >
-                      {preset.subtitle}
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setIsHouseholdOpen(true)}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-xs font-medium text-stone-700 transition-colors hover:bg-stone-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-800"
+            >
+              <SlidersHorizontal className="h-3.5 w-3.5 text-stone-500" aria-hidden="true" />
+              <span>{PERSONA_LABELS[profile.persona]}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setIsAiSpaceOpen(true)}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-stone-900 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-stone-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-900"
+            >
+              <Compass className="h-3.5 w-3.5 text-stone-300" aria-hidden="true" />
+              AI Space
+            </button>
           </div>
         </div>
       </header>
 
-      <main id="main-content" className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 space-y-6">
-        <div className="grid gap-6 lg:grid-cols-12 items-start">
-          {/* Left Column: Location & Household Context */}
-          <div className="space-y-6 lg:col-span-5">
-            <LocationSelector
-              selectedCity={selectedCity}
-              onSelectCity={(city) => void handleSelectCity(city)}
-              isLoadingAqi={isLoadingAqi}
-            />
-
-            <HouseholdProfileForm
-              profile={profile}
-              onChange={(next) => {
-                setProfile(next);
-                setActivePresetId(null);
-              }}
-              onGenerate={() => snapshot && void generatePlan(snapshot, profile)}
-              isGenerating={isGeneratingPlan}
-              canGenerate={Boolean(snapshot) && !isLoadingAqi}
-            />
-          </div>
-
-          {/* Right Column: Live Telemetry, AI Plan & Follow-Up Copilot */}
-          <div className="space-y-6 lg:col-span-7">
-            <LiveAqiPanel
-              snapshot={snapshot}
-              isLoading={isLoadingAqi}
-              error={aqiError}
-              onRefresh={() => void loadAqiForCity(selectedCity)}
-            />
-
-            <ActionPlanView
-              plan={plan}
-              isGenerating={isGeneratingPlan}
-              error={planError}
-            />
-
-            <UrbanAirChat airQuality={snapshot} profile={profile} />
-          </div>
-        </div>
+      {/* Main Homepage Centerpiece */}
+      <main id="main-content" className="flex-1 mx-auto w-full max-w-4xl px-4 py-6 sm:px-6 sm:py-8">
+        <LiveAqiPanel
+          selectedCity={selectedCity}
+          onSelectCity={(city) => void handleSelectCity(city)}
+          activePresetId={activePresetId}
+          onSelectPreset={(preset) => void handleSelectPreset(preset)}
+          snapshot={snapshot}
+          isLoading={isLoadingAqi}
+          error={aqiError}
+          onRefresh={() => void loadAqiForCity(selectedCity)}
+          onOpenAiSpace={() => setIsAiSpaceOpen(true)}
+          hasPlanReady={Boolean(plan)}
+        />
       </main>
+
+      {/* Subtle Lower Footer */}
+      <footer className="mx-auto w-full max-w-4xl px-4 pb-6 sm:px-6 text-center">
+        <p className="text-xs text-stone-500">
+          Aire — Urban Air Quality Assistant for Indian households
+        </p>
+      </footer>
+
+      {/* Slide-over Household & Lifestyle Menu */}
+      <HouseholdDrawer
+        isOpen={isHouseholdOpen}
+        onClose={() => setIsHouseholdOpen(false)}
+        profile={profile}
+        onChange={(next) => {
+          setProfile(next);
+          setActivePresetId(null);
+        }}
+        onApplyAndRefresh={() => {
+          if (snapshot) {
+            void generatePlan(snapshot, profile);
+          }
+        }}
+      />
+
+      {/* Pop-up AI Space Modal */}
+      <AiSpaceModal
+        isOpen={isAiSpaceOpen}
+        onClose={() => setIsAiSpaceOpen(false)}
+        airQuality={snapshot}
+        profile={profile}
+        plan={plan}
+        isGenerating={isGeneratingPlan}
+        error={planError}
+        onRegenerate={() => {
+          if (snapshot) {
+            void generatePlan(snapshot, profile);
+          }
+        }}
+      />
     </div>
   );
 }
-

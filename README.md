@@ -1,4 +1,4 @@
-# VayuMitra — Urban Air Quality Assistant
+# Aire — Urban Air Quality Assistant
 
 A GenAI-powered web application built for **Prompt Wars Virtual — Challenge 6 (Urban Air Quality Assistant)** to help Indian families, commuters, students, and senior citizens navigate severe winter smog and urban air pollution.
 

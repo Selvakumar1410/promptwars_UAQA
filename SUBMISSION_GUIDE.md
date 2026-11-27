@@ -47,7 +47,7 @@ gcloud run deploy vayu-mitra \
 
 ## 4. Mandatory LinkedIn Post Draft
 
-> Built **VayuMitra** — an Urban Air Quality Assistant for **Prompt Wars Virtual (Challenge 6)** to help Indian families, commuters, and senior citizens navigate winter smog with actionable, justified choices.
+> Built **Aire** — an Urban Air Quality Assistant for **Prompt Wars Virtual (Challenge 6)** to help Indian families, commuters, and senior citizens navigate winter smog with actionable, justified choices.
 >
 > **Tools Used & Why:**
 > - **Antigravity + Gemini (`gemini-3-flash-preview`)**: Used for structured JSON reasoning (`responseSchema`) and grounded follow-up Q&A so recommendations adapt cleanly to each household profile.

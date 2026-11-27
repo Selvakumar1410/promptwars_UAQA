@@ -301,7 +301,7 @@ export async function generatePersonalizedPlan(
   try {
     const ai = new GoogleGenAI({ apiKey });
     const prompt = [
-      "You are VayuMitra, an expert Indian urban air quality & public health assistant.",
+      "You are Aire, an expert Indian urban air quality & public health assistant.",
       "Analyze the LIVE air quality data and household profile below, and generate practical, non-generic, scientifically accurate guidance tailored to Indian cities (winter smog, inversion, CPCB NAQI thresholds, Indian home layouts, metro/e-rickshaw/carpool options, LPG/PNG cooking, HEPA/DIY MERV-13).",
       "Rules:",
       "1. Never invent or alter the AQI/PM2.5 numbers—reference the exact numbers and windows provided.",
@@ -385,7 +385,7 @@ export async function answerFollowUpQuestion(params: {
       .join("\n");
 
     const prompt = [
-      "You are VayuMitra, an Urban Air Quality Assistant for Indian households.",
+      "You are Aire, an Urban Air Quality Assistant for Indian households.",
       "Answer the user's question concisely (3–6 short bullet points or 2 tight paragraphs), grounded strictly in the live data and household context below.",
       "Always explain *why* and the direct health/emission impact of the choice.",
       "",

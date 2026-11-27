@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "VayuMitra • Urban Air Quality Assistant for Indian Families",
+  title: "Aire",
   description:
-    "GenAI-powered urban air quality assistant combining live CPCB NAQI metrics with personalized low-emission routines, indoor air hacks, and sustainable alternatives.",
+    "Urban air quality assistant for Indian households — live CPCB NAQI, low-emission daily routines, indoor air guidance, and sustainable alternatives.",
 };
 
 export default function RootLayout({
@@ -14,10 +14,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className="min-h-screen antialiased bg-slate-50 text-slate-900">
+      <body className="min-h-screen antialiased bg-[#F7F7F5] text-stone-900">
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-slate-900 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white focus:shadow-lg"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-stone-900 focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white focus:shadow-md"
         >
           Skip to main content
         </a>
@@ -26,4 +26,3 @@ export default function RootLayout({
     </html>
   );
 }
-

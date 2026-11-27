@@ -18,7 +18,7 @@ export const POPULAR_INDIAN_CITIES: IndianCity[] = [
 export const EVALUATOR_PRESETS: EvaluatorPreset[] = [
   {
     id: "delhi-family",
-    title: "Delhi Family • 2 School Kids",
+    title: "Delhi Family",
     subtitle: "School run + evening play planning with indoor purifier",
     city: POPULAR_INDIAN_CITIES[0],
     profile: {
@@ -35,7 +35,7 @@ export const EVALUATOR_PRESETS: EvaluatorPreset[] = [
   },
   {
     id: "noida-commuter",
-    title: "Noida Office Commuter",
+    title: "Noida Commuter",
     subtitle: "18 km daily peak-hour commute, no indoor purifier",
     city: POPULAR_INDIAN_CITIES[1],
     profile: {
@@ -52,7 +52,7 @@ export const EVALUATOR_PRESETS: EvaluatorPreset[] = [
   },
   {
     id: "kolkata-senior",
-    title: "Kolkata Senior Care",
+    title: "Kolkata Senior",
     subtitle: "Elderly parents with mild asthma & morning walk routine",
     city: POPULAR_INDIAN_CITIES[4],
     profile: {
@@ -69,7 +69,7 @@ export const EVALUATOR_PRESETS: EvaluatorPreset[] = [
   },
   {
     id: "mumbai-student",
-    title: "Mumbai Hostel / Student",
+    title: "Mumbai Student",
     subtitle: "Outdoor sports practice + public transit commute",
     city: POPULAR_INDIAN_CITIES[3],
     profile: {

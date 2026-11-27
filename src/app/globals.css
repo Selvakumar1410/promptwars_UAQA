@@ -16,8 +16,8 @@ body {
     "Helvetica Neue",
     Arial,
     sans-serif;
-  background-color: #f8fafc;
-  color: #0f172a;
+  background-color: #f7f7f5;
+  color: #1c1917;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -30,4 +30,3 @@ body {
     scroll-behavior: auto !important;
   }
 }
-
