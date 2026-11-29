@@ -1,6 +1,7 @@
 "use client";
 
 import { Clock, Compass, RefreshCw, ShieldAlert, Sun } from "lucide-react";
+import { AirWindowCard } from "@/components/AirWindowCard";
 import { HourlyOutlookChart } from "@/components/HourlyOutlookChart";
 import { LocationSelector } from "@/components/LocationSelector";
 import { PollutantGrid } from "@/components/PollutantGrid";
@@ -48,7 +49,11 @@ export function LiveAqiPanel({
       />
 
       <div className="border-t border-stone-100 pt-3">
-        <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Quick lifestyle presets">
+        <div
+          className="flex flex-wrap items-center gap-2"
+          role="group"
+          aria-label="Quick lifestyle presets"
+        >
           <span className="text-xs font-medium text-stone-600 mr-1">Quick select:</span>
           {EVALUATOR_PRESETS.map((preset) => {
             const active = activePresetId === preset.id;
@@ -150,42 +155,18 @@ export function LiveAqiPanel({
 
           <div className="grid gap-3 sm:grid-cols-2">
             {snapshot.cleanestWindow && (
-              <div className="flex items-start gap-3 rounded-xl border border-stone-200 bg-stone-50/60 p-3.5">
-                <Sun className="h-4 w-4 shrink-0 text-stone-700 mt-0.5" aria-hidden="true" />
-                <div>
-                  <div className="text-xs font-medium text-stone-600">
-                    Cleanest window (next 24h)
-                  </div>
-                  <div className="text-sm font-semibold text-stone-900 mt-0.5">
-                    {snapshot.cleanestWindow.startLabel} – {snapshot.cleanestWindow.endLabel}
-                  </div>
-                  <div className="text-xs text-stone-600 mt-0.5">
-                    Avg AQI {snapshot.cleanestWindow.avgNaqi} • PM2.5{" "}
-                    {snapshot.cleanestWindow.avgPm25} µg/m³
-                  </div>
-                </div>
-              </div>
+              <AirWindowCard
+                title="Cleanest window (next 24h)"
+                window={snapshot.cleanestWindow}
+                icon={Sun}
+              />
             )}
-
             {snapshot.peakSmogWindow && (
-              <div className="flex items-start gap-3 rounded-xl border border-stone-200 bg-stone-50/60 p-3.5">
-                <ShieldAlert
-                  className="h-4 w-4 shrink-0 text-stone-700 mt-0.5"
-                  aria-hidden="true"
-                />
-                <div>
-                  <div className="text-xs font-medium text-stone-600">
-                    Peak smog window (next 24h)
-                  </div>
-                  <div className="text-sm font-semibold text-stone-900 mt-0.5">
-                    {snapshot.peakSmogWindow.startLabel} – {snapshot.peakSmogWindow.endLabel}
-                  </div>
-                  <div className="text-xs text-stone-600 mt-0.5">
-                    Avg AQI {snapshot.peakSmogWindow.avgNaqi} • PM2.5{" "}
-                    {snapshot.peakSmogWindow.avgPm25} µg/m³
-                  </div>
-                </div>
-              </div>
+              <AirWindowCard
+                title="Peak smog window (next 24h)"
+                window={snapshot.peakSmogWindow}
+                icon={ShieldAlert}
+              />
             )}
           </div>
 

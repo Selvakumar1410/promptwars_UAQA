@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { Loader2, LocateFixed, MapPin, Search, X } from "lucide-react";
+import { useCitySearch } from "@/hooks/useCitySearch";
 import { POPULAR_INDIAN_CITIES } from "@/lib/cities";
 import type { IndianCity } from "@/lib/types";
 
@@ -17,79 +17,18 @@ export function LocationSelector({
   onSelectCity,
   isLoadingAqi,
 }: LocationSelectorProps) {
-  const [isSearchingMode, setIsSearchingMode] = useState(false);
-  const [query, setQuery] = useState("");
-  const [results, setResults] = useState<IndianCity[]>([]);
-  const [isSearching, setIsSearching] = useState(false);
-  const [geoError, setGeoError] = useState<string | null>(null);
-  const [isLocating, setIsLocating] = useState(false);
-
-  useEffect(() => {
-    const trimmed = query.trim();
-    if (trimmed.length < 2) {
-      return;
-    }
-
-    const controller = new AbortController();
-    const timer = setTimeout(async () => {
-      setIsSearching(true);
-      try {
-        const res = await fetch(`/api/cities?q=${encodeURIComponent(trimmed)}`, {
-          signal: controller.signal,
-        });
-        if (res.ok) {
-          const data = (await res.json()) as { cities: IndianCity[] };
-          setResults(data.cities);
-        }
-      } catch {
-        // Ignore aborted requests
-      } finally {
-        setIsSearching(false);
-      }
-    }, 240);
-
-    return () => {
-      clearTimeout(timer);
-      controller.abort();
-    };
-  }, [query]);
-
-  const visibleResults = query.trim().length < 2 ? [] : results;
-
-  function handlePickCity(city: IndianCity) {
-    onSelectCity(city);
-    setQuery("");
-    setResults([]);
-    setIsSearchingMode(false);
-    setGeoError(null);
-  }
-
-  function handleUseGps() {
-    setGeoError(null);
-    if (!navigator.geolocation) {
-      setGeoError("Location access is unavailable in this browser.");
-      return;
-    }
-
-    setIsLocating(true);
-    navigator.geolocation.getCurrentPosition(
-      (position) => {
-        setIsLocating(false);
-        onSelectCity({
-          name: "Current Location",
-          state: "India",
-          latitude: Number(position.coords.latitude.toFixed(4)),
-          longitude: Number(position.coords.longitude.toFixed(4)),
-        });
-        setIsSearchingMode(false);
-      },
-      () => {
-        setIsLocating(false);
-        setGeoError("Location permission denied. Pick a city below.");
-      },
-      { timeout: 8000 }
-    );
-  }
+  const {
+    isSearchingMode,
+    setIsSearchingMode,
+    query,
+    setQuery,
+    visibleResults,
+    isSearching,
+    geoError,
+    isLocating,
+    selectCityFromSearch,
+    requestGpsLocation,
+  } = useCitySearch(onSelectCity);
 
   return (
     <div className="space-y-3">
@@ -133,7 +72,7 @@ export function LocationSelector({
 
           <button
             type="button"
-            onClick={handleUseGps}
+            onClick={requestGpsLocation}
             disabled={isLocating || isLoadingAqi}
             className="inline-flex items-center gap-1.5 rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-xs font-medium text-stone-800 transition-colors hover:bg-stone-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-900 disabled:opacity-50"
           >
@@ -148,7 +87,7 @@ export function LocationSelector({
       </div>
 
       {isSearchingMode && (
-        <div className="relative rounded-xl border border-stone-200 bg-stone-50/70 p-3 space-y-2.5 transition-all">
+        <div className="relative rounded-xl border border-stone-200 bg-stone-50/70 p-3 space-y-2.5">
           <div className="relative">
             <label htmlFor="indian-city-search" className="sr-only">
               Search any Indian city or town
@@ -165,9 +104,7 @@ export function LocationSelector({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               onKeyDown={(e) => {
-                if (e.key === "Escape") {
-                  setIsSearchingMode(false);
-                }
+                if (e.key === "Escape") setIsSearchingMode(false);
               }}
               placeholder="Search any city in India (Delhi, Pune, Jaipur, Patna...)"
               aria-autocomplete="list"
@@ -196,7 +133,7 @@ export function LocationSelector({
                     type="button"
                     role="option"
                     aria-selected={city.name === selectedCity.name}
-                    onClick={() => handlePickCity(city)}
+                    onClick={() => selectCityFromSearch(city)}
                     className="flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm text-stone-800 hover:bg-stone-100 focus-visible:bg-stone-100 focus-visible:outline-none"
                   >
                     <span className="font-medium">{city.name}</span>
@@ -216,7 +153,7 @@ export function LocationSelector({
                 <button
                   key={city.name}
                   type="button"
-                  onClick={() => handlePickCity(city)}
+                  onClick={() => selectCityFromSearch(city)}
                   aria-pressed={active}
                   className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-900 ${
                     active

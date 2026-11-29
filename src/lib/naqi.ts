@@ -65,6 +65,7 @@ const CO_MG_BREAKPOINTS: Breakpoint[] = [
   { cLow: 34.001, cHigh: 50.0, iLow: 401, iHigh: 500 },
 ];
 
+/** Computes the linear-interpolated CPCB sub-index for a single pollutant reading. */
 export function computeSubIndex(value: number | null, breakpoints: Breakpoint[]): number | null {
   if (value === null || !Number.isFinite(value) || value < 0) {
     return null;
@@ -79,6 +80,7 @@ export function computeSubIndex(value: number | null, breakpoints: Breakpoint[])
   return 500;
 }
 
+/** Maps a numeric 0–500 NAQI score to its official CPCB category and health statement. */
 export function classifyNaqi(index: number): {
   category: NaqiCategory;
   healthStatement: string;
@@ -119,6 +121,7 @@ export function classifyNaqi(index: number): {
   };
 }
 
+/** Calculates the overall India CPCB NAQI score and identifies the dominant pollutant. */
 export function calculateIndianNaqi(readings: PollutantReadings): NaqiResult {
   const candidates: Array<{ label: string; value: number | null }> = [
     { label: "PM2.5", value: computeSubIndex(readings.pm25, PM25_BREAKPOINTS) },
@@ -158,4 +161,3 @@ export function calculateIndianNaqi(readings: PollutantReadings): NaqiResult {
     subIndices,
   };
 }
-

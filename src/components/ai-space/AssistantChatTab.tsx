@@ -2,6 +2,7 @@
 
 import { FormEvent, useState } from "react";
 import { Loader2, Send } from "lucide-react";
+import { getErrorMessage } from "@/lib/errors";
 import type { AirQualitySnapshot, ChatMessage, HouseholdProfile } from "@/lib/types";
 
 interface AssistantChatTabProps {
@@ -58,7 +59,7 @@ export function AssistantChatTab({ airQuality, profile }: AssistantChatTabProps)
         { role: "assistant", content: data.reply, timestampIst: data.timestampIst },
       ]);
     } catch (err) {
-      setChatError(err instanceof Error ? err.message : "Could not send message");
+      setChatError(getErrorMessage(err, "Could not send message"));
     } finally {
       setIsSending(false);
     }

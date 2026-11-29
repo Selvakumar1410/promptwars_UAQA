@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { EVALUATOR_PRESETS } from "@/lib/cities";
+import { getErrorMessage } from "@/lib/errors";
 import type {
   AirQualitySnapshot,
   AssistantPlanResponse,
@@ -47,7 +48,7 @@ export function useAirQualityAssistant() {
       setSnapshot(data.snapshot);
       return data.snapshot;
     } catch (err) {
-      setAqiError(err instanceof Error ? err.message : "Failed to load live AQI");
+      setAqiError(getErrorMessage(err, "Failed to load live AQI"));
       return null;
     } finally {
       setIsLoadingAqi(false);
@@ -70,7 +71,7 @@ export function useAirQualityAssistant() {
         }
         setPlan(data.plan);
       } catch (err) {
-        setPlanError(err instanceof Error ? err.message : "Failed to generate plan");
+        setPlanError(getErrorMessage(err, "Failed to generate plan"));
       } finally {
         setIsGeneratingPlan(false);
       }

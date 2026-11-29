@@ -29,6 +29,18 @@ const PERSONA_OPTIONS: Array<{
   { id: "student_active", label: "Student / Active", hint: "Outdoor activity timing", icon: UserCheck },
 ];
 
+const TOGGLE_OPTIONS: Array<{
+  key: "hasYoungChildren" | "hasSeniorsOrAsthma" | "hasAirPurifier";
+  label: string;
+}> = [
+  { key: "hasYoungChildren", label: "Young children at home" },
+  { key: "hasSeniorsOrAsthma", label: "Senior citizens or respiratory sensitivity" },
+  { key: "hasAirPurifier", label: "HEPA air purifier indoors" },
+];
+
+const INPUT_CLASS =
+  "w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 focus:border-stone-700 focus:outline-none";
+
 /** Slide-over configuration drawer for household composition, commute, and indoor setup. */
 export function HouseholdDrawer({
   isOpen,
@@ -103,9 +115,7 @@ export function HouseholdDrawer({
                     />
                     <div>
                       <div className="text-xs font-medium">{option.label}</div>
-                      <div
-                        className={`text-[11px] ${selected ? "text-stone-200" : "text-stone-600"}`}
-                      >
+                      <div className={`text-[11px] ${selected ? "text-stone-200" : "text-stone-600"}`}>
                         {option.hint}
                       </div>
                     </div>
@@ -124,7 +134,7 @@ export function HouseholdDrawer({
                 id="drawer-commute"
                 value={profile.commuteMode}
                 onChange={(e) => updateField("commuteMode", e.target.value as CommuteMode)}
-                className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 focus:border-stone-700 focus:outline-none"
+                className={INPUT_CLASS}
               >
                 <option value="car_solo">Solo Car</option>
                 <option value="two_wheeler">Two-Wheeler</option>
@@ -145,12 +155,9 @@ export function HouseholdDrawer({
                 max={200}
                 value={profile.commuteDistanceKm}
                 onChange={(e) =>
-                  updateField(
-                    "commuteDistanceKm",
-                    Math.max(0, Math.min(200, Number(e.target.value) || 0))
-                  )
+                  updateField("commuteDistanceKm", Math.max(0, Math.min(200, Number(e.target.value) || 0)))
                 }
-                className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 focus:border-stone-700 focus:outline-none"
+                className={INPUT_CLASS}
               />
             </div>
 
@@ -165,12 +172,9 @@ export function HouseholdDrawer({
                 max={20}
                 value={profile.householdSize}
                 onChange={(e) =>
-                  updateField(
-                    "householdSize",
-                    Math.max(1, Math.min(20, Number(e.target.value) || 1))
-                  )
+                  updateField("householdSize", Math.max(1, Math.min(20, Number(e.target.value) || 1)))
                 }
-                className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 focus:border-stone-700 focus:outline-none"
+                className={INPUT_CLASS}
               />
             </div>
 
@@ -182,7 +186,7 @@ export function HouseholdDrawer({
                 id="drawer-fuel"
                 value={profile.cookingFuel}
                 onChange={(e) => updateField("cookingFuel", e.target.value as CookingFuel)}
-                className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 focus:border-stone-700 focus:outline-none"
+                className={INPUT_CLASS}
               >
                 <option value="lpg_png">LPG / PNG</option>
                 <option value="electric_induction">Electric / Induction</option>
@@ -192,33 +196,20 @@ export function HouseholdDrawer({
           </div>
 
           <div className="space-y-2.5 rounded-xl border border-stone-200 bg-stone-50/70 p-3.5">
-            <label className="flex items-center gap-2.5 text-xs font-medium text-stone-800 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={profile.hasYoungChildren}
-                onChange={(e) => updateField("hasYoungChildren", e.target.checked)}
-                className="h-4 w-4 rounded border-stone-300 text-stone-900 focus:ring-stone-700"
-              />
-              Young children at home
-            </label>
-            <label className="flex items-center gap-2.5 text-xs font-medium text-stone-800 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={profile.hasSeniorsOrAsthma}
-                onChange={(e) => updateField("hasSeniorsOrAsthma", e.target.checked)}
-                className="h-4 w-4 rounded border-stone-300 text-stone-900 focus:ring-stone-700"
-              />
-              Senior citizens or respiratory sensitivity
-            </label>
-            <label className="flex items-center gap-2.5 text-xs font-medium text-stone-800 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={profile.hasAirPurifier}
-                onChange={(e) => updateField("hasAirPurifier", e.target.checked)}
-                className="h-4 w-4 rounded border-stone-300 text-stone-900 focus:ring-stone-700"
-              />
-              HEPA air purifier indoors
-            </label>
+            {TOGGLE_OPTIONS.map((item) => (
+              <label
+                key={item.key}
+                className="flex items-center gap-2.5 text-xs font-medium text-stone-800 cursor-pointer"
+              >
+                <input
+                  type="checkbox"
+                  checked={profile[item.key]}
+                  onChange={(e) => updateField(item.key, e.target.checked)}
+                  className="h-4 w-4 rounded border-stone-300 text-stone-900 focus:ring-stone-700"
+                />
+                {item.label}
+              </label>
+            ))}
           </div>
 
           <div>
@@ -232,7 +223,7 @@ export function HouseholdDrawer({
               value={profile.notes ?? ""}
               onChange={(e) => updateField("notes", e.target.value)}
               placeholder="e.g., School drop at 7:30 AM, evening walk at 6 PM..."
-              className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 placeholder:text-stone-500 focus:border-stone-700 focus:outline-none"
+              className={`${INPUT_CLASS} placeholder:text-stone-500`}
             />
           </div>
         </div>

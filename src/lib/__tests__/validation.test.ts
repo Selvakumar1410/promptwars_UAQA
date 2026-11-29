@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { getErrorMessage } from "../errors";
+import { geminiPlanOutputSchema } from "../gemini-schema";
 import {
   aqiQuerySchema,
   citySearchQuerySchema,
@@ -50,6 +52,13 @@ describe("validation schemas", () => {
       cookingFuel: "lpg_png",
     });
     expect(invalid.success).toBe(false);
+  });
+
+  it("extracts safe messages from unknown errors and validates Gemini plan output", () => {
+    expect(getErrorMessage(new Error("Network down"), "Fallback")).toBe("Network down");
+    expect(getErrorMessage("raw string", "Fallback")).toBe("Fallback");
+
+    expect(geminiPlanOutputSchema.safeParse({ summary: "Missing arrays" }).success).toBe(false);
   });
 });
 

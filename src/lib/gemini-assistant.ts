@@ -1,9 +1,10 @@
-import { GoogleGenAI, Type, type Schema } from "@google/genai";
+import { GoogleGenAI, type Schema } from "@google/genai";
 import {
   buildFallbackChatReply,
   buildFallbackPlan,
   describePersona,
 } from "./fallback-plan";
+import { geminiPlanOutputSchema, PLAN_RESPONSE_SCHEMA } from "./gemini-schema";
 import type {
   AirQualitySnapshot,
   AssistantPlanResponse,
@@ -23,87 +24,6 @@ const MODEL_CANDIDATES = Array.from(
   ])
 );
 
-const PLAN_RESPONSE_SCHEMA: Schema = {
-  type: Type.OBJECT,
-  properties: {
-    summary: { type: Type.STRING },
-    urgencyLevel: {
-      type: Type.STRING,
-      enum: ["low", "moderate", "high", "critical"],
-    },
-    dailyRoutines: {
-      type: Type.ARRAY,
-      items: {
-        type: Type.OBJECT,
-        properties: {
-          period: { type: Type.STRING, enum: ["Morning", "Afternoon", "Evening"] },
-          timeWindow: { type: Type.STRING },
-          recommendation: { type: Type.STRING },
-          whyThisTime: { type: Type.STRING },
-          emissionSavedHint: { type: Type.STRING },
-          priority: { type: Type.STRING, enum: ["high", "medium", "low"] },
-        },
-        required: [
-          "period",
-          "timeWindow",
-          "recommendation",
-          "whyThisTime",
-          "emissionSavedHint",
-          "priority",
-        ],
-      },
-    },
-    indoorGuidance: {
-      type: Type.ARRAY,
-      items: {
-        type: Type.OBJECT,
-        properties: {
-          title: { type: Type.STRING },
-          action: { type: Type.STRING },
-          reason: { type: Type.STRING },
-          priority: { type: Type.STRING, enum: ["immediate", "daily", "preventive"] },
-          costLevel: { type: Type.STRING, enum: ["Zero cost", "Low cost", "Equipment"] },
-        },
-        required: ["title", "action", "reason", "priority", "costLevel"],
-      },
-    },
-    sustainableAlternatives: {
-      type: Type.ARRAY,
-      items: {
-        type: Type.OBJECT,
-        properties: {
-          currentHabit: { type: Type.STRING },
-          suggestedAlternative: { type: Type.STRING },
-          whyRecommended: { type: Type.STRING },
-          directImpact: { type: Type.STRING },
-          estimatedCo2SavedKgPerWeek: { type: Type.NUMBER },
-          exposureReductionPercent: { type: Type.NUMBER },
-        },
-        required: [
-          "currentHabit",
-          "suggestedAlternative",
-          "whyRecommended",
-          "directImpact",
-          "estimatedCo2SavedKgPerWeek",
-          "exposureReductionPercent",
-        ],
-      },
-    },
-    maskAndHealthGuidance: {
-      type: Type.ARRAY,
-      items: { type: Type.STRING },
-    },
-  },
-  required: [
-    "summary",
-    "urgencyLevel",
-    "dailyRoutines",
-    "indoorGuidance",
-    "sustainableAlternatives",
-    "maskAndHealthGuidance",
-  ],
-};
-
 function buildContextPrompt(
   airQuality: AirQualitySnapshot,
   profile: HouseholdProfile
@@ -113,24 +33,24 @@ function buildContextPrompt(
     .map((h) => `${h.timeIstLabel}: NAQI ${h.naqi} (PM2.5 ${h.pm25} ug/m3)`)
     .join(" | ");
 
+  const cleanWindow = airQuality.cleanestWindow
+    ? `${airQuality.cleanestWindow.startLabel} to ${airQuality.cleanestWindow.endLabel} (avg NAQI ${airQuality.cleanestWindow.avgNaqi}, PM2.5 ${airQuality.cleanestWindow.avgPm25} ug/m3)`
+    : "Unavailable";
+
+  const peakWindow = airQuality.peakSmogWindow
+    ? `${airQuality.peakSmogWindow.startLabel} to ${airQuality.peakSmogWindow.endLabel} (avg NAQI ${airQuality.peakSmogWindow.avgNaqi}, PM2.5 ${airQuality.peakSmogWindow.avgPm25} ug/m3)`
+    : "Unavailable";
+
   return [
     `LOCATION: ${airQuality.locationLabel}, ${airQuality.stateLabel} (Lat ${airQuality.latitude}, Lon ${airQuality.longitude})`,
     `LIVE TIMESTAMP (IST): ${airQuality.fetchedAtIst}`,
     `DATA SOURCE: ${airQuality.sourceName}`,
     `CURRENT CPCB NAQI: ${airQuality.naqi.index} (${airQuality.naqi.category}), Dominant Pollutant: ${airQuality.naqi.dominantPollutant}`,
     `POLLUTANTS: PM2.5=${airQuality.current.pm25 ?? "N/A"} ug/m3, PM10=${airQuality.current.pm10 ?? "N/A"} ug/m3, NO2=${airQuality.current.no2 ?? "N/A"} ug/m3, O3=${airQuality.current.o3 ?? "N/A"} ug/m3, SO2=${airQuality.current.so2 ?? "N/A"} ug/m3, CO=${airQuality.current.coUgM3 ?? "N/A"} ug/m3`,
-    `CLEANEST 3-HOUR WINDOW (next 24h): ${
-      airQuality.cleanestWindow
-        ? `${airQuality.cleanestWindow.startLabel} to ${airQuality.cleanestWindow.endLabel} (avg NAQI ${airQuality.cleanestWindow.avgNaqi}, PM2.5 ${airQuality.cleanestWindow.avgPm25} ug/m3)`
-        : "Unavailable"
-    }`,
-    `PEAK SMOG 3-HOUR WINDOW (next 24h): ${
-      airQuality.peakSmogWindow
-        ? `${airQuality.peakSmogWindow.startLabel} to ${airQuality.peakSmogWindow.endLabel} (avg NAQI ${airQuality.peakSmogWindow.avgNaqi}, PM2.5 ${airQuality.peakSmogWindow.avgPm25} ug/m3)`
-        : "Unavailable"
-    }`,
+    `CLEANEST 3-HOUR WINDOW (next 24h): ${cleanWindow}`,
+    `PEAK SMOG 3-HOUR WINDOW (next 24h): ${peakWindow}`,
     `HOURLY CURVE: ${hourlyPreview}`,
-    `HOUSEHOLD PROFILE:`,
+    "HOUSEHOLD PROFILE:",
     `- Persona: ${describePersona(profile)}`,
     `- Household Size: ${profile.householdSize}`,
     `- Young Children at home: ${profile.hasYoungChildren ? "Yes" : "No"}`,
@@ -172,7 +92,7 @@ async function runWithModelCascade(
 
 /**
  * Generates a structured, household-tailored urban air quality action plan
- * using Google Gemini with a safe deterministic fallback.
+ * using Google Gemini with runtime Zod verification and a safe fallback.
  */
 export async function generatePersonalizedPlan(
   airQuality: AirQualitySnapshot,
@@ -206,11 +126,7 @@ export async function generatePersonalizedPlan(
       responseSchema: PLAN_RESPONSE_SCHEMA,
     });
 
-    const parsed = JSON.parse(text) as Omit<
-      AssistantPlanResponse,
-      "generatedBy" | "modelUsed" | "dataCitation"
-    >;
-
+    const parsed = geminiPlanOutputSchema.parse(JSON.parse(text));
     return {
       ...parsed,
       generatedBy: "gemini",
