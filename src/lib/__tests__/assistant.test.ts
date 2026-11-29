@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { EVALUATOR_PRESETS } from "../cities";
-import { buildFallbackPlan } from "../gemini-assistant";
+import {
+  buildFallbackChatReply,
+  buildFallbackPlan,
+  describePersona,
+} from "../fallback-plan";
 import type { AirQualitySnapshot } from "../types";
 
 const SAMPLE_SNAPSHOT: AirQualitySnapshot = {
@@ -45,7 +49,7 @@ const SAMPLE_SNAPSHOT: AirQualitySnapshot = {
   },
 };
 
-describe("buildFallbackPlan personalization", () => {
+describe("fallback-plan engine", () => {
   it("tailors guidance differently for purifier vs non-purifier households", () => {
     const withPurifier = buildFallbackPlan(
       SAMPLE_SNAPSHOT,
@@ -63,5 +67,17 @@ describe("buildFallbackPlan personalization", () => {
     expect(withoutPurifier.indoorGuidance[0].title).toContain("DIY Low-Cost");
     expect(withPurifier.dataCitation).toContain("335");
   });
-});
 
+  it("builds a grounded fallback chat reply referencing city, NAQI, and windows", () => {
+    const reply = buildFallbackChatReply(
+      SAMPLE_SNAPSHOT,
+      EVALUATOR_PRESETS[2].profile,
+      "Should seniors walk at 6 AM?"
+    );
+
+    expect(reply).toContain("New Delhi");
+    expect(reply).toContain("335");
+    expect(reply).toContain("1:00 PM");
+    expect(describePersona(EVALUATOR_PRESETS[2].profile)).toContain("senior");
+  });
+});

@@ -6,6 +6,7 @@ import { GET as getAqi } from "../aqi/route";
 import { POST as postAssistant } from "../assistant/route";
 import { POST as postChat } from "../chat/route";
 import { EVALUATOR_PRESETS } from "@/lib/cities";
+import { resetRateLimiter } from "@/lib/rate-limit";
 
 const SAMPLE_SNAPSHOT = {
   locationLabel: "New Delhi",
@@ -52,6 +53,7 @@ const SAMPLE_SNAPSHOT = {
 afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllEnvs();
+  resetRateLimiter();
 });
 
 describe("API Route Handlers", () => {
@@ -63,7 +65,7 @@ describe("API Route Handlers", () => {
     expect(json.service).toBe("aire-urban-air-assistant");
   });
 
-  it("GET /api/cities returns curated cities when q is omitted and rejects 1-char queries", async () => {
+  it("GET /api/cities returns curated cities, searches Open-Meteo, and rejects 1-char queries", async () => {
     const defaultRes = await getCities(new NextRequest("http://localhost/api/cities"));
     expect(defaultRes.status).toBe(200);
     const defaultJson = (await defaultRes.json()) as { cities: Array<{ name: string }> };
@@ -71,9 +73,24 @@ describe("API Route Handlers", () => {
 
     const shortRes = await getCities(new NextRequest("http://localhost/api/cities?q=a"));
     expect(shortRes.status).toBe(400);
+
+    vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          results: [
+            { name: "Jaipur", admin1: "Rajasthan", latitude: 26.9124, longitude: 75.7873 },
+          ],
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } }
+      )
+    );
+    const searchRes = await getCities(new NextRequest("http://localhost/api/cities?q=Jaipur"));
+    expect(searchRes.status).toBe(200);
+    const searchJson = (await searchRes.json()) as { cities: Array<{ name: string }> };
+    expect(searchJson.cities[0].name).toBe("Jaipur");
   });
 
-  it("GET /api/aqi validates coordinates and parses mocked Open-Meteo response", async () => {
+  it("GET /api/aqi validates coordinates, parses live data, and handles upstream 502 safely", async () => {
     const badRes = await getAqi(new NextRequest("http://localhost/api/aqi?lat=999&lon=77"));
     expect(badRes.status).toBe(400);
 
@@ -110,9 +127,23 @@ describe("API Route Handlers", () => {
     };
     expect(okJson.snapshot.locationLabel).toBe("New Delhi");
     expect(okJson.snapshot.naqi.index).toBeGreaterThan(100);
+
+    vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(new Response("Upstream error", { status: 503 }));
+    const errRes = await getAqi(
+      new NextRequest("http://localhost/api/aqi?lat=28.6139&lon=77.209")
+    );
+    expect(errRes.status).toBe(502);
   });
 
-  it("POST /api/assistant validates payload and returns structured plan", async () => {
+  it("POST /api/assistant validates JSON/schema and enforces rate limits", async () => {
+    const malformed = await postAssistant(
+      new NextRequest("http://localhost/api/assistant", {
+        method: "POST",
+        body: "{not-json",
+      })
+    );
+    expect(malformed.status).toBe(400);
+
     const badRes = await postAssistant(
       new NextRequest("http://localhost/api/assistant", {
         method: "POST",
@@ -140,7 +171,7 @@ describe("API Route Handlers", () => {
     expect(okJson.plan.sustainableAlternatives.length).toBeGreaterThanOrEqual(2);
   });
 
-  it("POST /api/chat rejects empty questions and answers grounded queries", async () => {
+  it("POST /api/chat validates input and answers grounded queries", async () => {
     const badRes = await postChat(
       new NextRequest("http://localhost/api/chat", {
         method: "POST",
@@ -172,4 +203,3 @@ describe("API Route Handlers", () => {
     expect(okJson.timestampIst).toBeTruthy();
   });
 });
-

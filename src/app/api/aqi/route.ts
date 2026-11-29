@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { fetchLiveAirQuality } from "@/lib/air-quality";
 import { aqiQuerySchema } from "@/lib/validation";
 
+/** GET /api/aqi — Fetches live Open-Meteo readings and computes India CPCB NAQI. */
 export async function GET(request: NextRequest) {
   const params = {
     lat: request.nextUrl.searchParams.get("lat"),
@@ -27,12 +28,10 @@ export async function GET(request: NextRequest) {
     });
     return NextResponse.json({ snapshot });
   } catch (error) {
-    const message =
-      error instanceof Error ? error.message : "Failed to retrieve live air quality data";
+    console.error("[Aire] Live AQI fetch failed:", error);
     return NextResponse.json(
-      { error: `Live AQI source unavailable: ${message}` },
+      { error: "Live air quality data source is temporarily unavailable." },
       { status: 502 }
     );
   }
 }
-

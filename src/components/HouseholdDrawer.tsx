@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect } from "react";
 import { Baby, Briefcase, Check, HeartPulse, UserCheck, X } from "lucide-react";
+import { useDialogA11y } from "@/hooks/useDialogA11y";
 import type {
   CommuteMode,
   CookingFuel,
@@ -29,6 +29,7 @@ const PERSONA_OPTIONS: Array<{
   { id: "student_active", label: "Student / Active", hint: "Outdoor activity timing", icon: UserCheck },
 ];
 
+/** Slide-over configuration drawer for household composition, commute, and indoor setup. */
 export function HouseholdDrawer({
   isOpen,
   onClose,
@@ -36,14 +37,7 @@ export function HouseholdDrawer({
   onChange,
   onApplyAndRefresh,
 }: HouseholdDrawerProps) {
-  useEffect(() => {
-    if (!isOpen) return;
-    function onKeyDown(e: KeyboardEvent) {
-      if (e.key === "Escape") onClose();
-    }
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [isOpen, onClose]);
+  const panelRef = useDialogA11y(isOpen, onClose);
 
   if (!isOpen) return null;
 
@@ -60,7 +54,9 @@ export function HouseholdDrawer({
       onClick={onClose}
     >
       <div
-        className="flex h-full w-full max-w-md flex-col bg-white shadow-xl border-l border-stone-200"
+        ref={panelRef}
+        tabIndex={-1}
+        className="flex h-full w-full max-w-md flex-col bg-white shadow-xl border-l border-stone-200 focus:outline-none"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b border-stone-200 px-5 py-4">
@@ -68,7 +64,7 @@ export function HouseholdDrawer({
             <h2 id="household-drawer-title" className="text-base font-semibold text-stone-900">
               Household &amp; Lifestyle
             </h2>
-            <p className="text-xs text-stone-500 mt-0.5">
+            <p className="text-xs text-stone-600 mt-0.5">
               Personalizes routines, indoor care, and commute advice
             </p>
           </div>
@@ -76,7 +72,7 @@ export function HouseholdDrawer({
             type="button"
             onClick={onClose}
             aria-label="Close household menu"
-            className="rounded-lg p-1.5 text-stone-500 hover:bg-stone-100 hover:text-stone-800"
+            className="rounded-lg p-1.5 text-stone-600 hover:bg-stone-100 hover:text-stone-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-900"
           >
             <X className="h-4 w-4" />
           </button>
@@ -95,20 +91,20 @@ export function HouseholdDrawer({
                     type="button"
                     aria-pressed={selected}
                     onClick={() => updateField("persona", option.id)}
-                    className={`flex items-start gap-2.5 rounded-xl border p-3 text-left transition-colors ${
+                    className={`flex items-start gap-2.5 rounded-xl border p-3 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-900 ${
                       selected
                         ? "border-stone-900 bg-stone-900 text-white"
                         : "border-stone-200 bg-stone-50/70 text-stone-800 hover:bg-stone-100"
                     }`}
                   >
                     <Icon
-                      className={`h-4 w-4 shrink-0 mt-0.5 ${selected ? "text-stone-200" : "text-stone-500"}`}
+                      className={`h-4 w-4 shrink-0 mt-0.5 ${selected ? "text-stone-200" : "text-stone-600"}`}
                       aria-hidden="true"
                     />
                     <div>
                       <div className="text-xs font-medium">{option.label}</div>
                       <div
-                        className={`text-[11px] ${selected ? "text-stone-300" : "text-stone-500"}`}
+                        className={`text-[11px] ${selected ? "text-stone-200" : "text-stone-600"}`}
                       >
                         {option.hint}
                       </div>
@@ -128,7 +124,7 @@ export function HouseholdDrawer({
                 id="drawer-commute"
                 value={profile.commuteMode}
                 onChange={(e) => updateField("commuteMode", e.target.value as CommuteMode)}
-                className="w-full rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm text-stone-900 focus:border-stone-500 focus:outline-none"
+                className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 focus:border-stone-700 focus:outline-none"
               >
                 <option value="car_solo">Solo Car</option>
                 <option value="two_wheeler">Two-Wheeler</option>
@@ -154,7 +150,7 @@ export function HouseholdDrawer({
                     Math.max(0, Math.min(200, Number(e.target.value) || 0))
                   )
                 }
-                className="w-full rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm text-stone-900 focus:border-stone-500 focus:outline-none"
+                className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 focus:border-stone-700 focus:outline-none"
               />
             </div>
 
@@ -174,7 +170,7 @@ export function HouseholdDrawer({
                     Math.max(1, Math.min(20, Number(e.target.value) || 1))
                   )
                 }
-                className="w-full rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm text-stone-900 focus:border-stone-500 focus:outline-none"
+                className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 focus:border-stone-700 focus:outline-none"
               />
             </div>
 
@@ -186,7 +182,7 @@ export function HouseholdDrawer({
                 id="drawer-fuel"
                 value={profile.cookingFuel}
                 onChange={(e) => updateField("cookingFuel", e.target.value as CookingFuel)}
-                className="w-full rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm text-stone-900 focus:border-stone-500 focus:outline-none"
+                className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 focus:border-stone-700 focus:outline-none"
               >
                 <option value="lpg_png">LPG / PNG</option>
                 <option value="electric_induction">Electric / Induction</option>
@@ -236,7 +232,7 @@ export function HouseholdDrawer({
               value={profile.notes ?? ""}
               onChange={(e) => updateField("notes", e.target.value)}
               placeholder="e.g., School drop at 7:30 AM, evening walk at 6 PM..."
-              className="w-full rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm text-stone-900 placeholder:text-stone-400 focus:border-stone-500 focus:outline-none"
+              className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 placeholder:text-stone-500 focus:border-stone-700 focus:outline-none"
             />
           </div>
         </div>
@@ -245,7 +241,7 @@ export function HouseholdDrawer({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg border border-stone-200 bg-white px-4 py-2 text-xs font-medium text-stone-700 hover:bg-stone-100"
+            className="rounded-lg border border-stone-200 bg-white px-4 py-2 text-xs font-medium text-stone-800 hover:bg-stone-100"
           >
             Cancel
           </button>
@@ -265,4 +261,3 @@ export function HouseholdDrawer({
     </div>
   );
 }
-

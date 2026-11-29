@@ -11,6 +11,7 @@ interface LocationSelectorProps {
   isLoadingAqi: boolean;
 }
 
+/** Inline Indian city selector with live geocoding search, popular city chips, and GPS support. */
 export function LocationSelector({
   selectedCity,
   onSelectCity,
@@ -102,9 +103,9 @@ export function LocationSelector({
               <h1 className="text-lg font-semibold tracking-tight text-stone-900">
                 {selectedCity.name}
               </h1>
-              <span className="text-sm text-stone-500">{selectedCity.state}</span>
+              <span className="text-sm text-stone-600">{selectedCity.state}</span>
             </div>
-            <p className="text-xs text-stone-500">
+            <p className="text-xs text-stone-600">
               {selectedCity.latitude.toFixed(2)}°N, {selectedCity.longitude.toFixed(2)}°E
             </p>
           </div>
@@ -115,7 +116,7 @@ export function LocationSelector({
             type="button"
             onClick={() => setIsSearchingMode((prev) => !prev)}
             aria-expanded={isSearchingMode}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-stone-200 bg-stone-50 px-3 py-1.5 text-xs font-medium text-stone-700 transition-colors hover:bg-stone-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-800"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-stone-200 bg-stone-50 px-3 py-1.5 text-xs font-medium text-stone-800 transition-colors hover:bg-stone-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-900"
           >
             {isSearchingMode ? (
               <>
@@ -134,7 +135,7 @@ export function LocationSelector({
             type="button"
             onClick={handleUseGps}
             disabled={isLocating || isLoadingAqi}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-xs font-medium text-stone-700 transition-colors hover:bg-stone-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-800 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-xs font-medium text-stone-800 transition-colors hover:bg-stone-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-900 disabled:opacity-50"
           >
             {isLocating ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
@@ -153,23 +154,30 @@ export function LocationSelector({
               Search any Indian city or town
             </label>
             <Search
-              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400"
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-500"
               aria-hidden="true"
             />
             <input
               id="indian-city-search"
               type="text"
+              role="combobox"
               autoFocus
               value={query}
               onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Escape") {
+                  setIsSearchingMode(false);
+                }
+              }}
               placeholder="Search any city in India (Delhi, Pune, Jaipur, Patna...)"
               aria-autocomplete="list"
+              aria-expanded={visibleResults.length > 0}
               aria-controls="city-search-results"
-              className="w-full rounded-lg border border-stone-200 bg-white py-2 pl-9 pr-9 text-sm text-stone-900 placeholder:text-stone-400 focus:border-stone-500 focus:outline-none"
+              className="w-full rounded-lg border border-stone-300 bg-white py-2 pl-9 pr-9 text-sm text-stone-900 placeholder:text-stone-500 focus:border-stone-700 focus:outline-none"
             />
             {isSearching && (
               <Loader2
-                className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-stone-500"
+                className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-stone-600"
                 aria-label="Searching Indian cities"
               />
             )}
@@ -192,7 +200,7 @@ export function LocationSelector({
                     className="flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm text-stone-800 hover:bg-stone-100 focus-visible:bg-stone-100 focus-visible:outline-none"
                   >
                     <span className="font-medium">{city.name}</span>
-                    <span className="text-xs text-stone-500">{city.state}</span>
+                    <span className="text-xs text-stone-600">{city.state}</span>
                   </button>
                 </li>
               ))}
@@ -210,10 +218,10 @@ export function LocationSelector({
                   type="button"
                   onClick={() => handlePickCity(city)}
                   aria-pressed={active}
-                  className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
+                  className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-900 ${
                     active
                       ? "bg-stone-900 text-white"
-                      : "bg-white border border-stone-200 text-stone-600 hover:bg-stone-100"
+                      : "bg-white border border-stone-200 text-stone-700 hover:bg-stone-100"
                   }`}
                 >
                   {city.name}
@@ -225,7 +233,7 @@ export function LocationSelector({
       )}
 
       {geoError && (
-        <p role="alert" className="text-xs text-stone-700 bg-stone-100 rounded-lg px-3 py-2">
+        <p role="alert" className="text-xs text-stone-800 bg-stone-100 rounded-lg px-3 py-2">
           {geoError}
         </p>
       )}

@@ -1,9 +1,23 @@
 import { NextRequest, NextResponse } from "next/server";
-import { answerFollowUpQuestion } from "@/lib/gemini-assistant";
 import { formatIstTimestamp } from "@/lib/air-quality";
+import { answerFollowUpQuestion } from "@/lib/gemini-assistant";
+import { checkRateLimit, extractClientKey } from "@/lib/rate-limit";
 import { chatRequestSchema } from "@/lib/validation";
 
+/** POST /api/chat — Answers follow-up air quality questions grounded in live telemetry. */
 export async function POST(request: NextRequest) {
+  const limit = checkRateLimit(extractClientKey(request.headers, "chat"), {
+    maxRequests: 30,
+    windowMs: 60_000,
+  });
+
+  if (!limit.allowed) {
+    return NextResponse.json(
+      { error: "Too many chat requests. Please wait a moment and try again." },
+      { status: 429, headers: { "Retry-After": String(limit.retryAfterSeconds) } }
+    );
+  }
+
   let body: unknown;
   try {
     body = await request.json();
@@ -33,4 +47,3 @@ export async function POST(request: NextRequest) {
     timestampIst: formatIstTimestamp(new Date()),
   });
 }
-
